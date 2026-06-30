@@ -7,6 +7,7 @@ import java.util.List;
 @Data
 public class FinancialRequest {
     private BigDecimal salaryAmount;
+    private BigDecimal secondSalaryAmount;
     private int salaryDay;
     private Integer secondSalaryDay;
     private FinancialGoal financialGoal;

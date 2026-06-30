@@ -7,5 +7,5 @@ import java.math.BigDecimal;
 public class FinancialGoal {
     private String name;
     private BigDecimal totalAmount;
-    private BigDecimal monthlyPayment;
+    private BigDecimal monthlySavings;
 }
