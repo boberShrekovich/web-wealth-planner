@@ -6,6 +6,7 @@ import ru.practice.planner.dto.AnnualPayment;
 import ru.practice.planner.dto.CalendarRow;
 import ru.practice.planner.dto.FinancialRequest;
 import ru.practice.planner.dto.MonthlyPayment;
+import ru.practice.planner.exception.UnprocessableEntityException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -66,7 +67,8 @@ public class WealthPlannerService {
 
         // если зарплата меньше всех вычетов
         if (totalSalary.compareTo(totalAmount) < 0) {
-            throw new IllegalArgumentException("Salary should be greater than total amount!!!");
+            throw new UnprocessableEntityException("The total amount of monthly payments and contributions" +
+                    " for the purpose exceeds your total income!!!");
         }
 
     }
