@@ -2,20 +2,15 @@ import { Card, Form, Input, InputNumber, Checkbox } from 'antd';
 
 function IncomeAndGoalCard() {
 
-  const [form] = Form.useForm();
+  //const [form] = Form.useForm();
 
-  const hasSecondSalary = Form.useWatch('hasSecondSalary', form);
+  const hasSecondSalary = Form.useWatch('hasSecondSalary');
 
   return (
       <Card title={<span className="text-xl md:text-2xl font-bold text-gray-800">Доходы и Финансовая цель</span>} 
       className="shadow-md rounded-lg"
       style={{ width: '100%', maxWidth: '1000px' }}>
         
-        <Form
-          form={form}
-          layout="vertical"
-          initialValues={{ hasSecondSalary: false }}
-        > 
 
         {/*финансовая цель*/}
         <div className="mb-6">
@@ -113,7 +108,7 @@ function IncomeAndGoalCard() {
             </div>
           )}
         </div>
-      </Form>
+
       </Card>
   )
 }
