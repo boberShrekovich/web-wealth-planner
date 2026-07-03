@@ -1,23 +1,89 @@
 import { useState } from 'react';
-import { Form, Button } from 'antd';
+import { Form, Button, message } from 'antd';
+import axios from 'axios';
 import IncomeAndGoalCard from "./components/IncomeAndGoalCard"
 import MandatoryMonthlyPaymentsCard from "./components/MandatoryMonthlyPaymentsCard"
 import MandatoryAnnualPaymentsCard from "./components/MandatoryAnnualPaymentsCard"
 import ReportPage from "./components/ReportPage";
+
+const API_URL = 'http://localhost:8080/api/wealth-planner';
 
 function App() {
 
   const [form] = Form.useForm();
 
   const [currentPage, setCurrentPage] = useState('form');
+  const [reportData, setReportData] = useState([]); //данные с бэкенда
+  const [loading, setLoading] = useState(false);
 
-  const onFinish = (values) => {
-    console.log("Все собранные данные формы для отправки на бэк:", values);
-    setCurrentPage('report');
+  const onFinish = async (values) => {
+    setLoading(true); 
+    
+    try {
+      
+      const formattedRequest = {
+  
+        salaryAmount: values.salary1Amount || 0,
+        secondSalaryAmount: values.hasSecondSalary ? (values.salary2Amount || 0) : 0,
+        salaryDay: values.salary1Day || 1,
+        secondSalaryDay: values.hasSecondSalary ? (values.salary2Day || 1) : 1,
+        financialGoal: {
+          totalAmount: values.goalAmount || 0,
+          monthlySavings: values.monthlySavings || 0,
+          name: values.goalName || "", 
+        },
+
+        monthlyPayments: (values.monthlyPayments || []).map(item => ({
+          name: item.name || "Платёж",
+          amount: item.amount || 0,
+          dayOfPayment: item.day || 1
+        })),
+
+        annualPayments: (values.yearlyPayments || []).map(item => ({
+          name: item.name || "Платёж",
+          amount: item.amount || 0,
+          monthOfPayment: item.date ? item.date.month() + 1 : 1,
+          dayOfPayment: item.date ? item.date.date() : 1
+        }))
+      };
+
+      console.log("salaryAmount:", formattedRequest.salaryAmount);
+      console.log("secondSalaryAmount:", formattedRequest.secondSalaryAmount);
+      console.log("salaryDay:", formattedRequest.salaryDay);
+      console.log("secondSalaryDay:", formattedRequest.secondSalaryDay);
+      console.log("financialGoal:", formattedRequest.financialGoal);
+      console.log("monthlyPayments:", formattedRequest.monthlyPayments);
+      console.log("annualPayments:", formattedRequest.annualPayments);
+      console.log("JSON:", JSON.stringify(formattedRequest, null, 2));
+
+      //POST-запрос
+      const response = await axios.post(API_URL, formattedRequest);
+
+      setReportData(response.data);
+
+      setCurrentPage('report');
+      message.success('Финансовый план успешно рассчитан!');
+      
+    } catch (error) {
+      console.error("Ошибка при отправке запроса:", error);
+
+      if (error.response && (error.response.status === 422 || error.response.status === 400)) {
+        message.error(error.response.data?.message || 'Ошибка валидации: расходы превышают доходы!');
+      } else {
+        message.error('Не удалось связаться с сервером!!!');
+      }
+    } finally {
+      setLoading(false); 
+    }
   };
 
   if (currentPage === 'report') {
-    return <ReportPage onBack={() => setCurrentPage('form')} />;
+    return (
+      <ReportPage 
+        dataSource={reportData} 
+        onBack={() => setCurrentPage('form')} 
+      />
+    );
   }
 
   return (
@@ -60,6 +126,7 @@ function App() {
               htmlType="submit" 
               size="large" 
               block 
+              loading={loading}
               className="h-12 text-lg font-semibold bg-blue-600 hover:bg-blue-500 rounded-xl shadow-md"
             >
               Построить план
