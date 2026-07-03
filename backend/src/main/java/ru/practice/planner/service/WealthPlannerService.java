@@ -45,28 +45,53 @@ public class WealthPlannerService {
 
     private void validateRequest(BigDecimal salary, BigDecimal secondSalary, BigDecimal monthlySavings,
                                  List<MonthlyPayment> monthlyPayments, List<AnnualPayment> annualPayments) {
+        log.info("salary: {}", salary);
+        log.info("secondSalary: {}", secondSalary);
+        log.info("monthlySavings: {}", monthlySavings);
+        log.info("monthlyPayments (amount): {}", monthlyPayments.size());
+        for (MonthlyPayment mp : monthlyPayments) {
+            log.info("  - name: {}, amount: {}, day: {}", mp.getName(), mp.getAmount(), mp.getDayOfPayment());
+        }
+        log.info("annualPayments (amount): {}", annualPayments.size());
+        for (AnnualPayment ap : annualPayments) {
+            log.info("  - name: {}, amount: {}, month: {}, day: {}", ap.getName(), ap.getAmount(), ap.getMonthOfPayment(), ap.getDayOfPayment());
+        }
+
         BigDecimal totalSalary = salary;
 
         if (secondSalary != null) {
             totalSalary = secondSalary.add(salary);
         }
 
+        log.info("totalSalary: {}", totalSalary);
+
         BigDecimal totalOfMonthlyPayments = monthlyPayments
                 .stream()
                 .map(MonthlyPayment::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        log.info("totalOfMonthlyPayments: {}", totalOfMonthlyPayments);
 
         BigDecimal totalOfAnnualPayments = annualPayments
                 .stream()
                 .map(AnnualPayment::getAmount)
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
+        log.info("totalOfAnnualPayments: {}", totalOfAnnualPayments);
+
         totalOfAnnualPayments = totalOfAnnualPayments.divide(BigDecimal.valueOf(12), 4, RoundingMode.HALF_UP);
+
+        log.info("totalOfAnnualPayments (per month): {}", totalOfAnnualPayments);
+        log.info("monthlySavings: {}", monthlySavings);
 
         BigDecimal totalAmount = totalOfMonthlyPayments.add(totalOfAnnualPayments).add(monthlySavings);
 
+        log.info("totalAmount: {}", totalAmount);
+        log.info(" {} < {} ?", totalSalary, totalAmount);
+
         // если зарплата меньше всех вычетов
         if (totalSalary.compareTo(totalAmount) < 0) {
+            log.error("ERROR! totalSalary ({}) < totalAmount ({})", totalSalary, totalAmount);
             throw new UnprocessableEntityException("The total amount of monthly payments and contributions" +
                     " for the purpose exceeds your total income!!!");
         }
